@@ -1,5 +1,3 @@
-# MediScan-AI
-AI-Powered Medical Report Analyzer
 # 🏥 MediScan AI – AI-Powered Medical Report Analyzer
 
 ## 📌 About the Project
