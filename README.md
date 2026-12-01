@@ -60,11 +60,3 @@ The main goal is to make medical information more accessible and help users bett
 ## ⚠️ Disclaimer
 
 MediScan AI is an informational tool designed to help users understand medical reports. It does not provide a medical diagnosis or replace professional medical advice. Always consult a qualified healthcare professional.
-
-## 👩‍💻 Developed By
-
-**Ayushi Mangroliya**
-
-B.Tech – Computer Engineering
-
-**Project:** MediScan AI
