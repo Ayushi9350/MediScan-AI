@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MediScan-AI — Admin Panel</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --danger: #f87171;
+    --ok: #4ade80;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .login-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    width: 320px;
+  }
+  .login-card h1 {
+    font-size: 20px;
+    margin: 0 0 4px;
+  }
+  .login-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 20px;
+  }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #0b1220;
+    color: var(--text);
+    font-size: 14px;
+  }
+  button {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #05202e;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  button:hover { opacity: .9; }
+  .err {
+    color: var(--danger);
+    font-size: 13px;
+    margin: -4px 0 12px;
+    display: none;
+  }
+  .hidden { display: none !important; }
+
+  /* Dashboard */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 18px; margin: 0; }
+  header .logout-btn {
+    width: auto;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-weight: 500;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 12px 24px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    width: auto;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  main { padding: 24px; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .stat-card .num { font-size: 26px; font-weight: 700; color: var(--accent); }
+  .stat-card .label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  th { color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge.normal { background: #14532d; color: var(--ok); }
+  .badge.monitor { background: #713f12; color: #fbbf24; }
+  .badge.attention { background: #7c2d12; color: #fb923c; }
+  .badge.critical { background: #7f1d1d; color: var(--danger); }
+  .empty { color: var(--muted); padding: 20px; text-align: center; }
+  .panel-section { display: none; }
+  .panel-section.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN VIEW -->
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <h1>Admin Panel</h1>
+    <p>MediScan-AI — internal dashboard</p>
+    <input type="text" id="adminEmail" placeholder="Admin username" autocomplete="off">
+    <input type="password" id="adminPassword" placeholder="Admin password" autocomplete="off">
+    <div class="err" id="adminErr"></div>
+    <button onclick="adminLogin()">Log In</button>
+  </div>
+</div>
+
+<!-- DASHBOARD VIEW -->
+<div id="dashView" class="hidden">
+  <header>
+    <h1>🩺 MediScan-AI — Admin Panel</h1>
+    <button class="logout-btn" onclick="adminLogout()">Log Out</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+    <button class="tab-btn" data-tab="users" onclick="switchTab('users')">Users</button>
+    <button class="tab-btn" data-tab="reports" onclick="switchTab('reports')">Reports</button>
+  </div>
+
+  <main>
+    <section class="panel-section active" id="panel-overview">
+      <div class="stats">
+        <div class="stat-card"><div class="num" id="statUsers">-</div><div class="label">Total Users</div></div>
+        <div class="stat-card"><div class="num" id="statReports">-</div><div class="label">Reports Saved</div></div>
+        <div class="stat-card"><div class="num" id="statVisits">-</div><div class="label">App Visits</div></div>
+        <div class="stat-card"><div class="num" id="statDownloads">-</div><div class="label">PDF Downloads</div></div>
+      </div>
+    </section>
+
+    <section class="panel-section" id="panel-users">
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Reports</th><th>Signed Up</th></tr></thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+    </section>
+
+    <section class="panel-section" id="panel-reports">
+      <table>
+        <thead><tr><th>ID</th><th>User</th><th>Profile</th><th>Urgency</th><th>Risk Score</th><th>Date</th></tr></thead>
+        <tbody id="reportsBody"></tbody>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<script>
+async function checkAdminSession() {
+  try {
+    const res = await fetch('/api/admin/me');
+    if (res.ok) { showDashboard(); return; }
+  } catch (e) {}
+  document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('dashView').classList.add('hidden');
+}
+
+async function adminLogin() {
+  const email = document.getElementById('adminEmail').value.trim();
+  const password = document.getElementById('adminPassword').value;
+  const errEl = document.getElementById('adminErr');
+  errEl.style.display = 'none';
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const result = await res.json();
+    if (!res.ok) { errEl.textContent = result.error || 'Login failed.'; errEl.style.display = 'block'; return; }
+    showDashboard();
+  } catch (e) {
+    errEl.textContent = 'Could not reach the server.';
+    errEl.style.display = 'block';
+  }
+}
+
+async function adminLogout() {
+  await fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
+  location.reload();
+}
+
+function showDashboard() {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('dashView').classList.remove('hidden');
+  loadAllData();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.panel-section').forEach(s => s.classList.toggle('active', s.id === 'panel-' + tab));
+}
+
+function urgencyBadge(urgency) {
+  const cls = (urgency || 'monitor').toLowerCase();
+  return `<span class="badge ${cls}">${urgency || '-'}</span>`;
+}
+
+async function loadAllData() {
+  const [users, reports, visits, downloads] = await Promise.all([
+    fetch('/api/admin/users').then(r => r.json()),
+    fetch('/api/admin/reports').then(r => r.json()),
+    fetch('/api/admin/visits').then(r => r.json()),
+    fetch('/api/admin/downloads').then(r => r.json())
+  ]);
+
+  document.getElementById('statUsers').textContent = users.length;
+  document.getElementById('statReports').textContent = reports.length;
+  document.getElementById('statVisits').textContent = visits.length;
+  document.getElementById('statDownloads').textContent = downloads.length;
+
+  document.getElementById('usersBody').innerHTML = users.length ? users.map(u => `
+    <tr><td>${u.id}</td><td>${escapeHTML(u.name)}</td><td>${escapeHTML(u.email)}</td><td>${u.report_count}</td><td>${u.created_at}</td></tr>
+  `).join('') : `<tr><td colspan="5" class="empty">No users yet.</td></tr>`;
+
+  document.getElementById('reportsBody').innerHTML = reports.length ? reports.map(r => `
+    <tr><td>${r.id}</td><td>${escapeHTML(r.user_name)} (${escapeHTML(r.user_email)})</td><td>${escapeHTML(r.profile)}</td><td>${urgencyBadge(r.data.urgency)}</td><td>${r.data.risk_score ?? '-'}</td><td>${r.created_at}</td></tr>
+  `).join('') : `<tr><td colspan="6" class="empty">No reports saved yet.</td></tr>`;
+}
+
+function escapeHTML(str) {
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : str;
+  return div.innerHTML;
+}
+
+checkAdminSession();
+</script>
+</body>
+</html>
